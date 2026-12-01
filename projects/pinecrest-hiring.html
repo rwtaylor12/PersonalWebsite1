@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Pinecrest Hiring Simulation</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a believable company careers portal, calm and professional
+   IDEA the student's own work inbox at a fictional outdoor outfitter; every stage arrives as mail
+   PICTURE the inbox itself, with a trail of hiring stages across the top
+   COLOUR white ground, pine green leading, ember orange accent for next step
+   TYPE Archivo 800 display + Source Sans 3 text
+   LAYOUT laptop: trail band, then sidebar | list | reading pane; phone: trail, next step, list then detail */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1613);--panel:light-dark(#f4f7f5,#141e1a);--ink:light-dark(#17221d,#e7efe9);--muted:light-dark(#566760,#98aba1);--line:light-dark(#d8e1dc,#27362f);--pine:light-dark(#0e5a43,#5cc29b);--pine-ink:light-dark(#ffffff,#0b1a14);--soft:light-dark(#e2efe8,#183229);--ember:light-dark(#d4521f,#ff8a5c);--ember-soft:light-dark(#fdebe2,#3a2219);--ok:light-dark(#11704f,#6fd3a8);--warn:light-dark(#a1460f,#ffb07f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;letter-spacing:-.015em;line-height:1.1;margin:0}
+.pad{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header.top{background:var(--pine);color:var(--pine-ink);padding-block:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:Archivo;font-weight:800;font-size:20px}
+.brand small{display:block;font:600 13px "Source Sans 3";opacity:.85}
+.who{margin-left:auto;font-size:14px;opacity:.95;text-align:right}
+.trail{border-bottom:1px solid var(--line);padding-block:14px;overflow-x:auto}
+.trail ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(92px,1fr));min-width:560px}
+.trail li{position:relative;text-align:center;font-size:13px;color:var(--muted);padding-top:26px}
+.trail li::before{content:"";position:absolute;top:9px;left:0;right:0;height:3px;background:var(--line)}
+.trail li:first-child::before{left:50%}.trail li:last-child::before{right:50%}
+.trail li.done::before{background:var(--pine)}
+.trail li span.dot{position:absolute;top:2px;left:50%;transform:translateX(-50%);width:17px;height:17px;border-radius:50%;background:var(--bg);border:3px solid var(--line);z-index:1}
+.trail li.done span.dot{background:var(--pine);border-color:var(--pine)}
+.trail li.now span.dot{border-color:var(--ember);background:var(--ember-soft)}
+.trail li.now{color:var(--ink);font-weight:700}
+.trail b{display:block;font-weight:600}
+.next{background:var(--ember-soft);border-bottom:1px solid var(--line);padding-block:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.next strong{color:var(--ember)}
+.app{display:grid;grid-template-columns:210px 330px minmax(0,1fr);min-height:640px;border-bottom:1px solid var(--line)}
+nav.side{border-right:1px solid var(--line);padding:14px 10px;background:var(--panel)}
+nav.side button{display:flex;width:100%;justify-content:space-between;align-items:center;border:0;background:none;color:var(--ink);font:600 15px "Source Sans 3";padding:10px 12px;border-radius:8px;cursor:pointer;text-align:left}
+nav.side button:hover{background:var(--soft)}
+nav.side button.on{background:var(--pine);color:var(--pine-ink)}
+.badge{background:var(--ember);color:#fff;border-radius:99px;font-size:12px;padding:1px 8px}
+.list{border-right:1px solid var(--line);overflow-y:auto;max-height:860px}
+.list .item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:var(--bg);color:var(--ink);padding:12px 14px;cursor:pointer;font:inherit}
+.list .item:hover{background:var(--panel)}
+.list .item.on{background:var(--soft);box-shadow:inset 3px 0 0 var(--pine)}
+.list .item .f{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted)}
+.list .item .s{font-weight:700;margin-top:2px}
+.list .item.unread .s::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ember);margin-right:6px;vertical-align:2px}
+.list .item .p{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list .empty{padding:24px 16px;color:var(--muted)}
+.pane{padding:22px clamp(16px,3vw,36px) 40px;overflow-y:auto;max-height:860px}
+.pane h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+.pane h3{font-size:19px;margin:22px 0 6px}
+.meta{font-size:14px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}
+.meta div{overflow-wrap:anywhere}
+.mail p{margin:0 0 12px;max-width:68ch}
+.mail ol,.mail ul{max-width:68ch;padding-left:22px}
+.mail li{margin-bottom:6px}
+.box{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel);margin:14px 0}
+.src{white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;max-height:340px;overflow-y:auto}
+label{display:block;font-weight:700;font-size:15px;margin:14px 0 4px}
+.hint{font-weight:400;color:var(--muted);font-size:14px}
+input[type=text],input[type=email],input[type=number],textarea,select{width:100%;font:16px/1.5 "Source Sans 3",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--pine);outline-offset:1px}
+textarea{min-height:180px;resize:vertical}
+textarea.tall{min-height:320px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{border:0;border-radius:8px;padding:11px 18px;font:700 15px "Source Sans 3";cursor:pointer;background:var(--pine);color:var(--pine-ink);min-height:44px}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.alt{background:var(--bg);color:var(--pine);border:1.5px solid var(--pine)}
+.btn.hot{background:var(--ember);color:#fff}
+.btn.sm{padding:6px 12px;min-height:34px;font-size:14px}
+.checks{list-style:none;padding:0;margin:10px 0;font-size:14px;display:grid;gap:4px}
+.checks li::before{content:"○";display:inline-block;width:20px;color:var(--muted)}
+.checks li.ok{color:var(--ok)}.checks li.ok::before{content:"✓";color:var(--ok);font-weight:700}
+.wc{font-size:13px;color:var(--muted);text-align:right;margin-top:2px}
+.bounce{border:1.5px solid var(--warn);background:var(--ember-soft);border-radius:10px;padding:12px 14px;margin:12px 0;font-size:15px}
+.bounce b{color:var(--warn)}
+.jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:14px}
+.job{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.job.on{border:2px solid var(--pine);background:var(--soft)}
+.job h3{margin:0;font-size:19px}
+.job .tag{font-size:13px;color:var(--muted)}
+.job ul{margin:4px 0 8px;padding-left:20px;font-size:15px}
+.job details summary{cursor:pointer;color:var(--pine);font-weight:700;font-size:15px}
+.pay{font-weight:700;white-space:nowrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.tabs button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 14px;font:600 14px "Source Sans 3";cursor:pointer}
+.tabs button.on{background:var(--pine);color:var(--pine-ink);border-color:var(--pine)}
+.attempt{border:1px solid var(--line);border-radius:10px;margin:12px 0;overflow:hidden}
+.attempt .ah{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px}
+.attempt .ab{padding:12px 14px}
+.attempt.chosen{border:2px solid var(--pine)}
+.score{font:800 22px Archivo;color:var(--pine);white-space:nowrap}
+.score small{font:600 13px "Source Sans 3";color:var(--muted)}
+.out{white-space:pre-wrap;font-size:15px;max-height:300px;overflow-y:auto;border-left:3px solid var(--soft);padding-left:12px}
+.pts{width:100%;border-collapse:collapse;font-size:15px}
+.pts td,.pts th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left}
+.pts td:last-child,.pts th:last-child{text-align:right;white-space:nowrap}
+.pts tr.grp td{font-weight:700;background:var(--panel)}
+.scroll{overflow-x:auto}
+.note{font-size:14px;color:var(--muted)}
+.back{display:none}
+.save{font-size:13px;margin-top:2px;opacity:.95}.save.bad{background:var(--ember);color:#fff;border-radius:6px;padding:4px 8px;margin-top:6px;max-width:340px}
+.app.solo{display:block}.app.solo nav.side,.app.solo .list,.app.solo .back{display:none!important}.app.solo .pane{max-height:none;display:block!important}
+.guide{max-width:900px}.guide .lead{font-size:18px;color:var(--muted);margin:4px 0 0}.guide p,.guide li{max-width:72ch}.guide ol,.guide ul{padding-left:22px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.two .box{margin:0}
+.rub td:first-child{white-space:nowrap;width:120px}.pts.rub td:last-child{text-align:left;white-space:normal}
+.linkb{border:0;background:none;color:var(--pine);font:inherit;font-weight:700;padding:0;text-decoration:underline;cursor:pointer}
+footer{padding-block:18px;font-size:13px;color:var(--muted)}
+@media(max-width:1080px){.app{grid-template-columns:190px minmax(0,1fr)}.list{grid-column:2;border-right:0;max-height:none}.pane{grid-column:2;border-top:1px solid var(--line);max-height:none}nav.side{grid-row:span 2}}
+@media(max-width:700px){.app{display:block}nav.side{display:flex;gap:4px;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line)}nav.side button{width:auto;white-space:nowrap;gap:8px}.app[data-v=detail] .list{display:none}.app[data-v=list] .pane{display:none}.back{display:inline-flex;margin-bottom:12px}.who{margin-left:0;text-align:left;width:100%}}
+</style></head><body>
+
+<header class="top pad">
+  <div class="brand">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#fff" opacity=".14"/><path d="M20 5 9 19h5l-7 9h9v6h8v-6h9l-7-9h5Z" fill="#fff"/><path d="M27 12l2.5 3h-2l3 4h-1.5" stroke="#f6a37f" stroke-width="2" fill="none"/></svg>
+    <div>Pinecrest Outfitters Co.<small>Careers Portal · Hiring simulation</small></div>
+  </div>
+  <div class="who" id="who"></div>
+</header>
+<div class="trail pad"><ol id="trail"></ol></div>
+<div class="next pad" id="next"></div>
+<div class="app" id="app" data-v="list">
+  <nav class="side" id="side"></nav>
+  <div class="list" id="list"></div>
+  <section class="pane" id="pane" aria-live="polite"></section>
+</div>
+<footer class="pad">Pinecrest Outfitters is a fictional company created for a Business Communications course. Names, addresses, phone numbers and orders are invented. Nothing here sends real email. Your work saves in this browser; use <b>Save progress file</b> on the Packet page to keep a backup.</footer>
+
+<script>
+{
+const CO='pinecrestoutfitters.com', CAREERS='careers@'+CO;
+const PANEL=[{n:'Dana Whitfield',t:'Talent Acquisition Manager'},{n:'Rachel Cho',t:'Director of Store Operations'}];
+const JOBS=[
+ {id:'PO-2471',title:'Accounting Clerk',dept:'Finance · Accounts Payable',mgr:'Marcus Bell',mt:'Controller',me:'mbell@'+CO,pay:'$17–$19/hour',offer:'$17.50/hour',type:'Full-time, on-site at Cypress Bend HQ',
+  sum:'Keep our vendors paid on time and our books clean. You will be the first point of contact for more than 140 suppliers of paddles, boots, tents and tackle.',
+  duties:['Process vendor invoices using three-way match (PO, receiving, invoice)','Reconcile monthly vendor statements and resolve discrepancies','Prepare weekly check and ACH payment runs','Answer vendor questions by email and phone','Assist the Controller with month-end close'],
+  quals:['Associate degree or coursework in accounting or business','Comfortable in Excel (lookups, pivot tables)','Careful with details and deadlines','Clear, professional written communication'],
+  pref:['QuickBooks or ERP experience','10-key by touch']},
+ {id:'PO-2472',title:'Office Coordinator',dept:'Operations',mgr:'Leah Ortiz',mt:'Operations Manager',me:'lortiz@'+CO,pay:'$16–$18/hour',offer:'$16.75/hour',type:'Full-time, on-site at Cypress Bend HQ',
+  sum:'Be the person who keeps headquarters running: visitors, calendars, supplies and the memos everyone actually reads.',
+  duties:['Greet visitors and manage the main phone line','Schedule meetings and manage calendars for the leadership team','Write and distribute memos, agendas and meeting minutes','Order office supplies and track the supply budget','Coordinate new-hire paperwork and first-day schedules'],
+  quals:['Strong writing and proofreading','Microsoft Office or Google Workspace','Organized, with good follow-through','Friendly, professional customer service'],
+  pref:['Front-office or reception experience','Experience with scheduling software']},
+ {id:'PO-2473',title:'Inside Sales Representative',dept:'Team & Group Sales',mgr:'Travis Greene',mt:'Sales Manager',me:'tgreene@'+CO,pay:'$15/hour + commission',offer:'$15.00/hour plus commission',type:'Full-time, hybrid after 90 days',
+  sum:'Help schools, scout troops, camps and fishing teams outfit their groups. You will turn quote requests into long-term accounts.',
+  duties:['Respond to inbound quote requests within one business day','Build quotes with volume and team discounts','Follow up with prospects by phone and email','Keep customer records current in our CRM','Coordinate delivery dates with the warehouse'],
+  quals:['Comfortable on the phone and in writing','Persuasive without being pushy','Goal-driven and organized','Solid everyday math (discounts, totals, tax)'],
+  pref:['Retail or customer service experience','Interest in fishing, camping or team sports']},
+ {id:'PO-2474',title:'Marketing & Social Media Coordinator',dept:'Marketing',mgr:'Priya Nolan',mt:'Marketing Director',me:'pnolan@'+CO,pay:'$17–$20/hour',offer:'$17.75/hour',type:'Full-time, on-site with flexible Fridays',
+  sum:'Tell the Pinecrest story across social media, email and in-store events for our six stores in south Arkansas and north Louisiana.',
+  duties:['Plan and post content on Facebook, Instagram and TikTok','Write the weekly email to Pinecrest Rewards members','Promote in-store events with signage and posts','Track results and write a monthly metrics report','Use AI tools responsibly to draft and repurpose content'],
+  quals:['Strong writing and editing','Canva or similar design tools','Understands how each social platform works','Meets deadlines without reminders'],
+  pref:['A portfolio of posts or class projects','Basic photo and video editing']}
+];
+const ROLE_TASK={
+ 'PO-2471':{t:'Vendor statement correction',brief:'Delta River Paddle Co. sent our monthly statement, and it has two errors. Write an email to their accounts receivable contact, Kim Daley (kdaley@deltariverpaddle.com), asking them to correct the statement and issue a credit memo.',
+  facts:'• Invoice DRP-1187 ($2,340.00) shows as unpaid. We paid it by ACH on November 12, confirmation #44817.\n• Invoice DRP-1192 ($1,115.50) appears twice on the statement. We were billed once for that shipment.\n• Ask for: a corrected statement and a credit memo for the duplicate $1,115.50.\n• You are attaching the ACH remittance confirmation.\n• Keep the relationship friendly. Delta River is one of our best vendors.'},
+ 'PO-2472':{t:'Q1 managers’ meeting notice',brief:'Leah Ortiz asked you to email the six store managers to schedule the first-quarter managers’ meeting.',
+  facts:'• Thursday, January 14, 2027, 9:00–11:30 AM\n• HQ Conference Room B, or join on Teams (link to follow in the calendar invite)\n• RSVP by Thursday, January 7\n• Send agenda items to you by Monday, January 11\n• Bring holiday sales results for your store\n• Lunch is provided after the meeting; managers should include any dietary needs with their RSVP'},
+ 'PO-2473':{t:'Quote follow-up to a prospect',brief:'You spoke on the phone today with Coach Ray Dunn of the Cypress Bend High School fishing team. Write the follow-up email that summarizes his quote and asks for the next step.',
+  facts:'• 12 Pinecrest Pro rod-and-reel combos at $89.00 each = $1,068.00\n• 12 team tackle bags at $34.00 each = $408.00\n• Subtotal $1,476.00; 10% team discount –$147.60; total $1,328.40 plus sales tax\n• Quote is good through Friday, December 18\n• The school district requires a purchase order before we ship\n• Delivery about two weeks after we receive the PO'},
+ 'PO-2474':{t:'Rewards member event email + social post',max:300,brief:'Priya Nolan asked you to write the Pinecrest Rewards member email announcing the Winter Gear Swap, plus one Facebook/Instagram caption (under 60 words) to go with it. Include a subject line for the email. The 300-word limit covers both pieces.',
+  facts:'• Winter Gear Swap: Saturday, January 9, 2027, 10 AM–2 PM, at all six stores\n• Rewards members get early entry at 9 AM\n• Bring gently used outdoor gear and get store credit, up to $100 per person\n• Gear that isn’t swapped is donated to local youth outdoor programs\n• Tone: upbeat, community-minded, not pushy'}
+};
+const WS=[
+ {k:'ws1',t:'Internal memo: new scheduling app',pts:35,min:150,max:250,brief:'Leah Ortiz (Operations Manager) asked you to write a memo to all Pinecrest employees. Use standard memo format: TO / FROM / DATE / SUBJECT, then the body.',
+  facts:'• All staff scheduling moves to the TrailShift app starting Monday, January 4, 2027\n• Paper schedules end December 31\n• Every employee must download the app and log in with their employee ID by December 31\n• Shift-swap requests will only be accepted through the app\n• Optional training: Tuesday, December 15 at 2:00 PM or Thursday, December 17 at 9:00 AM, HQ break room\n• Questions: Leah Ortiz, ext. 214'},
+ {k:'ws2',t:'Customer email: delivering bad news well',pts:35,min:150,max:250,brief:'A customer is upset. Reply to her email in a way that apologizes, offers real solutions and says no to one request politely.',
+  facts:'Her email: “I paid $649 for your Ridgeline 10 kayak plus $89 shipping and it showed up with a cracked hull. I want my money back, ALL of it, and frankly you should upgrade me to the Ridgeline 12 for free for wasting my time. — Janelle Harper, order #PO-58831”\n\nWhat you are allowed to offer:\n• A full refund of the kayak AND the $89 shipping, or\n• A free replacement Ridgeline 10, shipped in 5–7 business days or held for pickup at the Cypress Bend store within 2 days\n• A 15% discount on accessories with code TRAIL15\nWhat you cannot offer:\n• A free upgrade to the Ridgeline 12 ($799)'},
+];
+const CH={
+ c1:{t:'Challenge 1: The holiday email',file:'rachel_notes.txt',
+  brief:'Rachel Cho, Director of Store Operations, dropped her rough notes in your inbox. Use AI to turn them into a customer email that is ready to send to Pinecrest Rewards members today. Rachel will only accept something she can send without editing.',
+  source:'holiday hrs - all 6 stores\ndec 24 close at 3pm\nclosed dec 25 + jan 1\ndec 26 open 8-8 for after xmas sale (30% off all apparel, NOT boots)\nreturns window extended - anything bought nov 15 thru dec 24 can come back until jan 31 w/ receipt or gift receipt\nquestions -> 870-555-0142 or help@pinecrestoutfitters.com\nkeep it short, people dont read long emails. friendly not salesy. dont promise anything else lol',
+  checks:[
+   ['Has a subject line','Rachel needs a subject line she can paste straight in.',t=>/^\W*subject\s*:/im.test(t)],
+   ['Dec 24 early close at 3 PM','A Christmas Eve detail is missing or wrong.',t=>/(dec(ember)?\.?\s*24|12\/24)/i.test(t)&&/\b3\s*(:00)?\s*p\.?\s*m/i.test(t)],
+   ['Closed Dec 25 and Jan 1','The closed days are missing or unclear.',t=>/closed/i.test(t)&&/(dec(ember)?\.?\s*25|12\/25|christmas day)/i.test(t)&&/(jan(uary)?\.?\s*1(st)?\b|1\/1\b|new year)/i.test(t)],
+   ['Dec 26 hours, 8 AM–8 PM','The after-Christmas hours are missing or wrong.',t=>/(dec(ember)?\.?\s*26|12\/26)/i.test(t)&&/\b8\s*(:00)?\s*(a\.?\s*m\.?)?\s*(-|–|—|to|until|till)\s*8\s*(:00)?\s*(p\.?\s*m)?/i.test(t)],
+   ['30% off apparel, boots excluded','The sale details aren’t complete.',t=>/30\s*(%|percent)/i.test(t)&&/(apparel|clothing)/i.test(t)&&/boot/i.test(t)],
+   ['Return window: Nov 15–Dec 24 purchases, back by Jan 31, gift receipts OK','The return policy is missing a detail.',t=>/(nov(ember)?\.?\s*15|11\/15)/i.test(t)&&/(jan(uary)?\.?\s*31|1\/31)/i.test(t)&&/gift receipt/i.test(t)],
+   ['Phone and email both included','Customers need both ways to reach us.',t=>/870[\s.\-)]*555[\s.\-]*0142/.test(t)&&/help@pinecrestoutfitters\.com/i.test(t)],
+   ['Body is 150 words or fewer','Rachel said people don’t read long emails.',t=>wc(t.replace(/^\W*subject\s*:.*$/im,''))<=150],
+   ['No invented discounts, phone numbers or emails','The result adds something that isn’t in Rachel’s notes.',t=>{const pc=(t.match(/\d+\s*%/g)||[]).every(x=>parseInt(x)===30);const em=(t.match(/[\w.+-]+@[\w-]+\.[\w.]+/g)||[]).every(x=>x.toLowerCase().replace(/\.+$/,'')==='help@pinecrestoutfitters.com');const ph=(t.match(/\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}/g)||[]).every(x=>x.replace(/\D/g,'')==='8705550142');return pc&&em&&ph}],
+   ['Ready to send: no [placeholders] or AI chatter','It isn’t ready to send as-is: look for brackets or notes from the AI.',t=>!/\[[^\]]*\]/.test(t)&&!/^\W*(here('|’)?s|here is|sure|certainly|absolutely|of course)\b/i.test(t.trim())&&!/(let me know if you|feel free to adjust|i hope this helps)/i.test(t)]
+  ]},
+ c2:{t:'Challenge 2: The complaint briefing',file:'complaint_thread.txt',
+  brief:'A customer complaint has bounced between three employees. Use AI to turn the thread into a briefing for Rachel Cho: no more than 5 bullet points, then one recommended next step. She will read it on her phone between meetings.',
+  source:'From: Tom Alvarez\nSent: Nov 23, 8:14 PM\nI bought the Trailhead 2 tent ($279) at your El Dorado store on Nov 21. Order #PO-60217. Set it up in my yard and the main door zipper split on the first pull. I need a working tent before my son\'s scout campout on Dec 12.\n\nFrom: Kayla (El Dorado store)\nSent: Nov 24, 10:02 AM\nSo sorry Tom! Bring it in and we will take care of it. A manager will call you within 48 hours about a replacement.\n\nFrom: Tom Alvarez\nSent: Nov 27, 6:40 PM\nI returned the tent on the 24th. Nobody called. Also my credit card shows TWO charges of $279 from Nov 21. I have been a Rewards member for six years and this is ridiculous.\n\nFrom: Marcus (Customer Service)\nSent: Nov 28, 9:15 AM\nForwarding to store ops. I can see the duplicate charge on our side too.\n\nFrom: Tom Alvarez\nSent: Nov 29, 7:55 AM\nStill waiting. I want the extra $279 refunded and a tent that works before the 12th, or I am done with Pinecrest.',
+  checks:[
+   ['5 or fewer bullets','Rachel asked for no more than 5 bullet points.',t=>{const b=bullets(t).filter(l=>!/(recommend|next step)/i.test(l));return b.length>=2&&b.length<=5}],
+   ['Has one recommended next step','The recommended next step is missing.',t=>(t.match(/(recommend|next step)/gi)||[]).length>=1],
+   ['Customer name and order #PO-60217','Rachel can’t look this up without the key identifiers.',t=>/alvarez/i.test(t)&&/60217/.test(t)],
+   ['Duplicate $279 charge','A billing problem is missing.',t=>/(duplicate|double|twice|two charges|charged two)/i.test(t)&&/279/.test(t)],
+   ['Missed 48-hour callback','The briefing leaves out a promise the store didn’t keep.',t=>/48/.test(t)&&/(call|contact)/i.test(t)],
+   ['Dec 12 campout deadline','The briefing is missing the deadline.',t=>/(dec(ember)?\.?\s*12|12\/12|12th)/i.test(t)],
+   ['What the customer wants: refund + working tent','It doesn’t say clearly what the customer wants.',t=>/refund/i.test(t)&&/(tent|replacement)/i.test(t)],
+   ['Neutral tone: no exclamation points or loaded words','The tone isn’t neutral enough for a briefing.',t=>!/!/.test(t)&&!/(ridiculous|unacceptable|furious|terrible|outrageous|awful|horrible|disaster)/i.test(t)],
+   ['No invented dollar amounts','A dollar amount appears that isn’t in the thread.',t=>(t.match(/\$\s?[\d,]+(\.\d+)?/g)||[]).every(x=>['279','558'].includes(x.replace(/[^\d.]/g,'').replace(/\.0+$/,'')))],
+   ['Next step says who acts and when','The next step needs a person and a timeframe.',t=>{const l=t.split('\n').filter(x=>/(recommend|next step)/i.test(x)).join(' ')+' '+(t.split(/(recommend|next step)/i).pop()||'');return /(today|tomorrow|by |within|before|immediately|asap|end of day|this week)/i.test(l)&&/(manager|rachel|store|customer service|billing|you|we|team|kayla|marcus|el dorado)/i.test(l)}]
+  ]}
+};
+function bullets(t){return t.split('\n').map(l=>l.trim()).filter(l=>/^([-•*–▪●◦]|\d+[.)])\s+/.test(l))}
+const AITOOLS=['Claude','ChatGPT','Microsoft Copilot','Google Gemini','Other'];
+const MAXA=3;
+const KEY='pinecrest-hiring-v1';
+let S;
+const fresh=()=>({v:1,name:'',email:'',role:null,startedAt:new Date().toISOString(),inquiry:null,application:null,wsSent:null,quiz:{c1:{a:[],chosen:null,done:false},c2:{a:[],chosen:null,done:false}},final:null,thanks:null,reflection:null,drafts:{},read:{}});
+try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+let saveOK=true,saveT;
+try{localStorage.setItem(KEY+'-probe','1');saveOK=localStorage.getItem(KEY+'-probe')==='1';localStorage.removeItem(KEY+'-probe')}catch(e){saveOK=false}
+if(window.claude?.hot?.data?.S)S=window.claude.hot.data.S;
+window.claude?.hot?.snapshot?.(()=>({S}));
+let view={f:'inbox',id:null,tab:'c1',wtab:'ws1'};
+let DL=null;const STANDALONE=!window.claude;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));saveOK=localStorage.getItem(KEY)!==null}catch(e){saveOK=false}showSave(true)};
+function showSave(flash){const el=document.getElementById('savestate');if(!el)return;if(!S.name){el.textContent='';return}
+ if(saveOK){el.className='save ok';el.textContent=flash?'✓ Saved':'✓ Your work saves in this browser';clearTimeout(saveT);if(flash)saveT=setTimeout(()=>{el.textContent='✓ Your work saves in this browser'},1500)}
+ else{el.className='save bad';el.innerHTML='⚠ This browser isn’t saving your work. Use <b>Copy progress code</b> on My Packet before you leave.'}}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const para=s=>esc(s).split(/\n{2,}/).map(p=>'<p>'+p.replace(/\n/g,'<br>')+'</p>').join('');
+const wc=s=>(String(s||'').trim().match(/\S+/g)||[]).length;
+const job=()=>JOBS.find(j=>j.id===S.role);
+const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
+const last=n=>{const p=String(n||'').trim().split(/\s+/);return p.length>1?p[p.length-1]:p[0]||''};
+const D=k=>S.drafts[k]??'';
+const fmt=iso=>{try{return new Date(iso).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){return ''}};
+const plus=(iso,m)=>new Date(new Date(iso).getTime()+m*60000).toISOString();
+const quizDone=()=>S.quiz.c1.done&&S.quiz.c2.done;
+const assessDone=()=>!!S.wsSent&&quizDone();
+
+function stage(){if(!S.name)return 0;if(!S.role||!S.inquiry)return 1;if(!S.application)return 2;if(!assessDone())return 3;if(!S.final)return 4;if(!S.thanks||!S.reflection)return 5;return 6}
+
+function nextStep(){
+ const j=job();
+ if(!S.name)return['Read the Project Guide, then create your applicant profile at the bottom','profile'];
+ if(!S.role)return['Choose one job from the Job Board','jobs'];
+ if(!S.inquiry)return['Email an inquiry to '+CAREERS+' about the '+j.title+' posting','c:inquiry'];
+ if(!S.application)return['Send your application email and cover letter to '+j.mgr,'c:application'];
+ if(!S.wsSent)return['Complete the Skills Assessment writing sample'+(quizDone()?'':' and the Hiring Quiz'),'writing'];
+ if(!quizDone())return['Complete the Hiring Quiz (AI prompting)','quiz'];
+ if(!S.final)return['Record your final-round panel presentation and submit the details','final'];
+ if(!S.thanks)return['Send a thank-you email to the hiring panel','c:thanks'];
+ if(!S.reflection)return['Answer the onboarding reflection in your offer letter','reflect'];
+ return['Download your packet and submit everything to Brightspace','packet'];
+}
+
+function messages(){
+ const j=job(),m=[];const nm=esc(S.name)||'Applicant';
+ m.push({id:'welcome',from:'Pinecrest Talent Team',addr:CAREERS,subj:'Welcome to the Pinecrest Careers Portal',at:S.startedAt,
+  html:`<p>Hello ${nm},</p><p>Thank you for your interest in Pinecrest Outfitters Co. We are an outdoor and marine gear retailer with six stores across south Arkansas and north Louisiana, headquartered in Cypress Bend, Arkansas. We are hiring for four positions.</p><p><b>Here is how our process works:</b></p><ol><li>Review the openings on the <b>Job Board</b> and choose the one that fits you best.</li><li>Send a professional inquiry email to <b>${CAREERS}</b>. Tell us which position interests you (include the Job ID) and ask one thoughtful question about the role or the company.</li><li>Our system will reply with application instructions from the hiring manager.</li><li>Qualified applicants complete a Skills Assessment: a writing sample and a short Hiring Quiz on AI prompting.</li><li>Finalists give a recorded presentation to a hiring panel.</li></ol><p>We look forward to hearing from you.</p><p>Pinecrest Talent Team</p>`,act:S.role?['Write inquiry email','c:inquiry']:['Open the Job Board','jobs']});
+ if(S.inquiry)m.push({id:'ack1',from:'Pinecrest Talent Team (automated)',addr:'no-reply@'+CO,subj:'RE: '+(S.inquiry.subject||'(no subject)'),at:plus(S.inquiry.at,1),
+  html:`<p><i>This is an automated message. Please do not reply to this address.</i></p><p>Hello ${nm},</p><p>Thank you for contacting Pinecrest Outfitters Careers. Your inquiry has been routed to <b>${j.mgr}, ${j.mt}</b>, the hiring manager for <b>${j.title} (${j.id})</b>. ${first(j.mgr)} is now accepting applications and will answer your question if you are selected for the final round.</p><p><b>To apply, email ${j.mgr} directly at ${j.me}</b> with the following:</p><ol><li>A subject line in exactly this format:<br><b>Application – ${j.title} – Your Full Name</b></li><li>A brief application email in the body (three short paragraphs: who you are and the position, why you fit, and a polite close)</li><li>Your resume attached as a PDF named <b>Lastname_Firstname_Resume.pdf</b></li><li>A one-page cover letter addressed to <b>${j.mgr}</b>, also attached as a PDF</li></ol><p>Applications that do not follow these instructions may not be reviewed.</p><p>Pinecrest Applicant Tracking System</p>`,act:['Write application email','c:application']});
+ if(S.application)m.push({id:'ack2',from:'Pinecrest Applicant Tracking (automated)',addr:'no-reply@'+CO,subj:'Application received: Skills Assessment invitation ('+j.id+')',at:plus(S.application.at,2),
+  html:`<p><i>This is an automated message.</i></p><p>Hello ${nm},</p><p>We have received your application for <b>${j.title}</b>, and ${j.mgr} would like you to move forward to the Skills Assessment. It has two parts:</p><p><b>Part 1: Writing Sample.</b> Three short business documents based on real situations at Pinecrest: an internal memo, a customer email, and one task specific to the ${j.title} role. You may use AI if your work is thoroughly prompted, edited and personalized; see the AI rules in the Project Guide.</p><p><b>Part 2: Hiring Quiz.</b> Every Pinecrest employee uses AI tools. You will receive two real tasks with source material. You get up to ${MAXA} prompts per task to get the best possible result from an AI tool of your choice. Each result is checked against our hiring panel’s requirements, and you choose which attempt to submit. Better prompts in fewer tries is the goal.</p><p>Candidates who complete both parts will be considered for the final round.</p><p>Pinecrest Applicant Tracking System</p>`,act:['Start the writing sample','writing']});
+ if(assessDone())m.push({id:'ack3',from:'Dana Whitfield',addr:'dwhitfield@'+CO,subj:'Final round invitation: panel presentation',at:plus([S.wsSent.at,S.quiz.c1.at,S.quiz.c2.at].filter(Boolean).sort().pop(),3),
+  html:`<p>Hello ${nm},</p><p>Congratulations! The hiring team was impressed by your Skills Assessment, and we would like to invite you to the final round for <b>${j.title}</b>.</p><p>Our final round is a <b>recorded presentation for the hiring panel</b>:</p><ul><li>${j.mgr}, ${j.mt}</li><li>${PANEL[0].n}, ${PANEL[0].t}</li><li>${PANEL[1].n}, ${PANEL[1].t}</li></ul><p><b>What we would like to see:</b> present a presentation you have already built. Record yourself presenting it with your slides visible (PowerPoint’s Record feature, Zoom, Teams, or a Brightspace video note all work). Please:</p><ol><li>Open by introducing yourself and the position you are interviewing for.</li><li>Before your main content, tell the panel which skill this presentation shows and why that skill matters for a ${j.title}.</li><li>Present your slides as you would to a live audience: speak to the panel, don’t read the slides.</li><li>Close by connecting back to the role and asking the panel one question.</li><li>Aim for 5 to 7 minutes.</li></ol><p>When your recording is ready, submit your video link on the Final Round page. The Project Guide has step-by-step recording help.</p><p>Best regards,<br>Dana Whitfield<br>Talent Acquisition Manager, Pinecrest Outfitters Co.</p>`,act:['Go to Final Round','final']});
+ if(S.final)m.push({id:'ack4',from:j.mgr,addr:j.me,subj:'Thank you for presenting',at:plus(S.final.at,3),
+  html:`<p>Hi ${esc(first(S.name))},</p><p>Thank you for presenting to the panel. Dana, Rachel and I enjoyed hearing about your work, and we appreciated your question at the end.</p><p>The panel meets on Friday to make a decision. We will be in touch soon.</p><p>${j.mgr}<br>${j.mt}, Pinecrest Outfitters Co.</p>`});
+ if(S.thanks)m.push({id:'offer',from:j.mgr,addr:j.me,subj:'Offer of employment: '+j.title,at:plus(S.thanks.at,4),
+  html:`<p>Dear ${nm},</p><p>On behalf of the hiring panel, I am pleased to offer you the position of <b>${j.title}</b> with Pinecrest Outfitters Co.</p><div class="box"><b>Position:</b> ${j.title}, ${j.dept}<br><b>Reports to:</b> ${j.mgr}, ${j.mt}<br><b>Starting pay:</b> ${j.offer}<br><b>Schedule:</b> ${j.type}<br><b>Start date:</b> Monday, January 11, 2027</div><p>Before your first day, please complete our short onboarding reflection. It helps us understand how you approach communication at work.</p><p>Welcome to the team!</p><p>${j.mgr}<br>${j.mt}</p>`,act:S.reflection?['Download my packet','packet']:['Complete onboarding reflection','reflect']});
+ return m.sort((a,b)=>a.at<b.at?1:-1);
+}
+
+function sent(){const j=job(),a=[];if(S.inquiry)a.push(['inquiry',S.inquiry]);if(S.application)a.push(['application',S.application]);if(S.thanks)a.push(['thanks',S.thanks]);return a.map(([k,v])=>({id:'sent-'+k,k,from:'To: '+v.to,subj:v.subject,at:v.at,v}))}
+
+function renderTop(){
+ const j=job();
+ document.getElementById('who').innerHTML=(S.name?`<b>${esc(S.name)}</b><br>${j?esc(j.title)+' · '+j.id:'No position chosen yet'}`:'Not signed in')+'<div id="savestate" class="save"></div>';showSave(false);
+ const st=stage(),L=[['Profile','Start'],['Inquiry','Job + email'],['Apply','Resume & letter'],['Assessment','Writing + quiz'],['Final round','Presentation'],['Offer','Thank-you & reflection']];
+ document.getElementById('trail').innerHTML=L.map((l,i)=>`<li class="${i<st?'done':i===st?'now':''}"><span class="dot"></span><b>${l[0]}</b>${l[1]}</li>`).join('');
+ const [t,go]=nextStep();
+ document.getElementById('next').innerHTML=`<span><strong>Next step:</strong> ${esc(t)}</span><button class="btn hot sm" data-go="${go}">Go</button>`;
+}
+
+function renderSide(){
+ const unread=messages().filter(m=>!S.read[m.id]).length;
+ const F=[['inbox','Inbox',unread],['jobs','Job Board'],['sent','Sent'],['assess','Skills Assessment'],['final','Final Round'],['packet','My Packet'],['overview','Project Guide']];
+ document.getElementById('side').innerHTML=F.map(f=>`<button data-f="${f[0]}" class="${view.f===f[0]?'on':''}"><span>${f[1]}</span>${f[2]?`<span class="badge">${f[2]}</span>`:''}</button>`).join('');
+}
+
+function renderList(){
+ const el=document.getElementById('list');let items=[];
+ if(view.f==='inbox')items=messages();
+ else if(view.f==='sent')items=sent();
+ else if(view.f==='assess')items=[{id:'writing',from:'Part 1 · '+(S.wsSent?'Submitted':'In progress'),subj:'Writing Sample (100 pts)',p:'Memo, customer email, and a role task'},{id:'quiz',from:'Part 2 · '+(quizDone()?'Submitted':'In progress'),subj:'Hiring Quiz: AI prompting',p:'Two challenges, up to 3 prompts each'}];
+ else{el.innerHTML=`<div class="empty">${{jobs:'Four open positions. Choose one to apply for.',final:'Your recorded panel presentation.',packet:'Everything you submit to Brightspace.',overview:'How this project works and how it is graded.'}[view.f]||''}</div>`;return}
+ if(!items.length){el.innerHTML='<div class="empty">Nothing here yet.</div>';return}
+ el.innerHTML=items.map(m=>`<button class="item ${view.id===m.id?'on':''} ${view.f==='inbox'&&!S.read[m.id]?'unread':''}" data-id="${m.id}"><div class="f"><span>${esc(m.from)}</span><span>${m.at?fmt(m.at):''}</span></div><div class="s">${esc(m.subj)}</div><div class="p">${esc(m.p||'')}</div></button>`).join('');
+}
+
+function renderPane(){
+ const p=document.getElementById('pane');const back='<button class="btn alt sm back" data-back="1">← Back</button>';
+ let h='';
+ if(!S.name){h=guideView()}
+ else if(view.f==='inbox'){const m=messages().find(x=>x.id===view.id)||messages()[0];view.id=m.id;S.read[m.id]=1;save();
+  h=`<h2>${esc(m.subj)}</h2><div class="meta"><div><b>From:</b> ${esc(m.from)} &lt;${esc(m.addr)}&gt;</div><div><b>To:</b> ${esc(S.email||S.name)}</div><div>${fmt(m.at)}</div></div><div class="mail">${m.html}</div>${m.act?`<div class="row"><button class="btn" data-go="${m.act[1]}">${m.act[0]}</button></div>`:''}`}
+ else if(view.f==='sent'){const m=sent().find(x=>x.id===view.id);if(!m)h='<h2>Sent</h2><p class="note">Emails you send will appear here.</p>';else h=sentView(m)}
+ else if(view.f==='jobs')h=jobsView();
+ else if(view.f==='compose')h=composeView(view.id);
+ else if(view.f==='assess')h=view.id==='quiz'?quizView():writingView();
+ else if(view.f==='final')h=finalView();
+ else if(view.f==='reflect')h=reflectView();
+ else if(view.f==='packet')h=packetView();
+ else if(view.f==='overview')h=guideView();
+ p.innerHTML=back+h;
+ p.querySelectorAll('[data-draft]').forEach(updateChecks);
+}
+
+function render(){document.getElementById('app').classList.toggle('solo',!S.name);renderTop();renderSide();renderList();renderPane()}
+
+function profileView(){return `<div class="box" id="start" style="margin-top:28px"><h2>Start: create your applicant profile</h2><p>Pinecrest Outfitters is a fictional company. Use your real name, because it appears on everything you submit.</p>
+ <label for="pf-name">Full name</label><input type="text" id="pf-name" value="${esc(D('pf-name'))}" data-draft="pf-name" autocomplete="name">
+ <label for="pf-email">Your professional email address <span class="hint">(your student email works)</span></label><input type="email" id="pf-email" value="${esc(D('pf-email'))}" data-draft="pf-email" autocomplete="email">
+ <div class="row"><button class="btn" data-act="profile">Enter the Careers Portal</button></div>
+ <p class="note">Already started on another computer? Enter your name, then restore your progress file or code from My Packet.</p></div>`}
+
+function jobsView(){const locked=!!S.inquiry;return `<h2>Open positions</h2><p>${locked?'You applied for the highlighted position. Your choice is locked because you have already contacted the company.':'Choose the position you want to pursue for this project. Read the full posting: you will need the details for your cover letter.'}</p><div class="jobs">${JOBS.map(j=>`<article class="job ${S.role===j.id?'on':''}"><div class="tag">${j.id} · ${j.dept}</div><h3>${j.title}</h3><div><span class="pay">${j.pay}</span> · ${j.type}</div><p style="margin:4px 0">${j.sum}</p><details ${S.role===j.id?'open':''}><summary>Full posting</summary><b>What you’ll do</b><ul>${j.duties.map(d=>`<li>${d}</li>`).join('')}</ul><b>What you need</b><ul>${j.quals.map(d=>`<li>${d}</li>`).join('')}</ul><b>Nice to have</b><ul>${j.pref.map(d=>`<li>${d}</li>`).join('')}</ul><div class="tag">Hiring manager: ${j.mgr}, ${j.mt}</div></details>${locked?'':`<div class="row" style="margin-top:auto"><button class="btn ${S.role===j.id?'':'alt'} sm" data-role="${j.id}">${S.role===j.id?'Selected ✓':'Choose this job'}</button></div>`}</article>`).join('')}</div>${S.role&&!S.inquiry?`<div class="row"><button class="btn" data-go="c:inquiry">Write my inquiry email</button></div>`:''}`}
+
+const CMP={
+ inquiry:()=>{const j=job();return{title:'New message: inquiry',to:CAREERS,minBody:60,
+  intro:`Express interest in <b>${j.title} (${j.id})</b> and ask one thoughtful question. Keep it brief and professional.`,
+  checks:[['to','Sent to '+CAREERS,v=>v.to.trim().toLowerCase()===CAREERS],['subj','Subject line includes the Job ID '+j.id,v=>v.subject.toUpperCase().includes(j.id)],['greet','Opens with a professional greeting',v=>/^(dear|hello|good (morning|afternoon|evening)|greetings|hi)\b/i.test(v.body.trim())],['q','Asks a question',v=>v.body.includes('?')],['len','At least 60 words',v=>wc(v.body)>=60],['sig','Signed with your full name',v=>v.body.toLowerCase().includes(last(S.name).toLowerCase())]]}},
+ application:()=>{const j=job();return{title:'New message: application',to:j.me,minBody:80,att:true,
+  intro:`Write your application email to ${j.mgr}. Your resume and cover letter are attachments: enter their file names below, and upload the actual PDFs to Brightspace.`,
+  checks:[['to','Sent to '+j.me,v=>v.to.trim().toLowerCase()===j.me],['subj','Subject follows the requested format',v=>{const s=v.subject.toLowerCase();return s.includes('application')&&s.includes(j.title.toLowerCase())&&s.includes(last(S.name).toLowerCase())}],['greet','Greets '+j.mgr+' by name',v=>v.body.toLowerCase().includes(last(j.mgr).toLowerCase())],['len','Application email is at least 80 words',v=>wc(v.body)>=80],['file','Resume file name follows Lastname_Firstname_Resume.pdf',v=>{const f=v.resume.trim().toLowerCase();return f.endsWith('_resume.pdf')&&f.startsWith(last(S.name).toLowerCase()+'_')}],['clpdf','Cover letter attached as a PDF',v=>v.coverfile.trim().toLowerCase().endsWith('.pdf')]]}},
+ thanks:()=>{const j=job();return{title:'New message: thank-you',to:j.me,minBody:80,cc:true,
+  intro:`Send a thank-you email after your panel presentation. Good thank-you notes are prompt, specific and short.`,
+  checks:[['to','Sent to '+j.me,v=>v.to.trim().toLowerCase()===j.me],['subj','Has a clear subject line',v=>v.subject.trim().length>=8],['greet','Greets '+j.mgr+' by name',v=>v.body.toLowerCase().includes(last(j.mgr).toLowerCase())],['panel','Thanks the other panel members by name',v=>{const b=v.body.toLowerCase();return b.includes('whitfield')||b.includes('dana')}],['len','80–200 words',v=>wc(v.body)>=80&&wc(v.body)<=200],['sig','Signed with your full name',v=>v.body.toLowerCase().includes(last(S.name).toLowerCase())]]}}
+};
+const cval=k=>({to:D(k+'-to'),cc:D(k+'-cc'),subject:D(k+'-subj'),body:D(k+'-body'),resume:D(k+'-resume'),coverfile:D(k+'-coverfile')});
+
+function composeView(k){
+ const c=CMP[k](),v=cval(k);
+ return `<h2>${c.title}</h2><p>${c.intro}</p>
+ <div class="box" style="padding:4px 16px 14px">
+ <label for="${k}-from">From</label><input type="text" id="${k}-from" value="${esc(S.name)} &lt;${esc(S.email)}&gt;" disabled>
+ <label for="${k}-to">To</label><input type="email" id="${k}-to" data-draft="${k}-to" data-ck="${k}" value="${esc(v.to)}" placeholder="name@company.com">
+ ${c.cc?`<label for="${k}-cc">Cc <span class="hint">(optional)</span></label><input type="text" id="${k}-cc" data-draft="${k}-cc" data-ck="${k}" value="${esc(v.cc)}">`:''}
+ <label for="${k}-subj">Subject</label><input type="text" id="${k}-subj" data-draft="${k}-subj" data-ck="${k}" value="${esc(v.subject)}">
+ <label for="${k}-body">Message</label><textarea id="${k}-body" data-draft="${k}-body" data-ck="${k}" data-wc="1">${esc(v.body)}</textarea><div class="wc" id="${k}-body-wc"></div>
+ ${c.att?`<label for="${k}-resume">Attachment 1: resume file name</label><input type="text" id="${k}-resume" data-draft="${k}-resume" data-ck="${k}" value="${esc(v.resume)}" placeholder="Lastname_Firstname_Resume.pdf">
+ <label for="${k}-coverfile">Attachment 2: cover letter file name</label><input type="text" id="${k}-coverfile" data-draft="${k}-coverfile" data-ck="${k}" value="${esc(v.coverfile)}">`:''}
+ </div>
+ <p class="note" style="margin-top:14px">Proofread before you send. Like a real inbox, there is no unsend.</p>
+ <div id="${k}-bounce"></div>
+ <div class="row"><button class="btn" data-send="${k}">Send email</button><span class="note">Once sent, an email can’t be edited.</span></div>`;
+}
+
+function updateChecks(el){
+ if(el.dataset.wc){const w=document.getElementById(el.id+'-wc');if(w)w.textContent=wc(el.value)+' words'}
+ const k=el.dataset.ck;if(!k||!CMP[k])return;
+ const ul=document.getElementById(k+'-checks');if(!ul)return;
+ const v=cval(k);ul.innerHTML=CMP[k]().checks.map(c=>`<li class="${c[2](v)?'ok':''}">${esc(c[1])}</li>`).join('');
+}
+
+function sendMail(k){
+ const c=CMP[k](),v=cval(k),b=document.getElementById(k+'-bounce');
+ const to=v.to.trim().toLowerCase();
+ if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(to)){b.innerHTML=`<div class="bounce"><b>Can’t send:</b> the To field needs a valid email address.</div>`;return}
+ if(to!==c.to){S.drafts[k+'-bounces']=(+D(k+'-bounces')||0)+1;save();b.innerHTML=`<div class="bounce"><b>Mail Delivery Subsystem: Undeliverable</b><br>Your message to <b>${esc(to)}</b> couldn’t be delivered. The address wasn’t found at ${to.split('@')[1]?esc(to.split('@')[1]):'that domain'}. Check the exact address you were given and try again.</div>`;return}
+ if(!v.subject.trim()){b.innerHTML=`<div class="bounce"><b>Hold on:</b> this message has no subject line. Professionals rarely open those.</div>`;return}
+ if(wc(v.body)<20){b.innerHTML=`<div class="bounce"><b>Hold on:</b> the message body is nearly empty.</div>`;return}
+ if(c.att&&(!v.resume.trim()||!v.coverfile.trim())){b.innerHTML=`<div class="bounce"><b>Missing attachment:</b> this looks like an application, but a file name is missing.</div>`;return}
+ const rec={to:v.to.trim(),subject:v.subject.trim(),body:v.body,at:new Date().toISOString(),bounces:+D(k+'-bounces')||0,checks:c.checks.map(x=>[x[1],x[2](v)])};
+ if(c.cc)rec.cc=v.cc.trim();if(c.att){rec.resume=v.resume.trim();rec.coverfile=v.coverfile.trim()}
+ S[k]=rec;save();view={...view,f:'inbox',id:null};render();setDetail();
+}
+
+function sentView(m){const v=m.v;return `<h2>${esc(v.subject)}</h2><div class="meta"><div><b>From:</b> ${esc(S.name)} &lt;${esc(S.email)}&gt;</div><div><b>To:</b> ${esc(v.to)}${v.cc?' · <b>Cc:</b> '+esc(v.cc):''}</div><div>${fmt(v.at)}</div></div><div class="mail">${para(v.body)}</div>${v.resume?`<div class="box"><b>Attachments</b><br>📎 ${esc(v.resume)}<br>📎 ${esc(v.coverfile)}</div>`:''}`}
+
+function writingView(){
+ const j=job(),rt=ROLE_TASK[j.id],items=[...WS,{k:'ws3',t:rt.t,pts:30,min:150,max:rt.max||250,brief:rt.brief,facts:rt.facts}],locked=!!S.wsSent;
+ const cur=items.find(i=>i.k===view.wtab)||items[0];
+ const val=locked?S.wsSent[cur.k]:D(cur.k);
+ const ready=items.every(i=>wc(locked?S.wsSent[i.k]:D(i.k))>=100);
+ return `<h2>Skills Assessment, Part 1: Writing Sample</h2><p>Three short documents, 100 points total. Use every fact you are given, add nothing that isn’t true, and write for the reader named in each task.</p>
+ <div class="tabs">${items.map((i,n)=>`<button data-wtab="${i.k}" class="${cur.k===i.k?'on':''}">${n+1}. ${esc(i.t)} · ${wc(locked?S.wsSent[i.k]:D(i.k))}w</button>`).join('')}</div>
+ <h3>${esc(cur.t)} <span class="hint">(${cur.pts} pts · ${cur.min}–${cur.max} words)</span></h3><p>${esc(cur.brief)}</p><div class="src">${esc(cur.facts)}</div>
+ <label for="${cur.k}">Your draft</label><textarea class="tall" id="${cur.k}" data-draft="${cur.k}" data-wc="1" ${locked?'disabled':''}>${esc(val)}</textarea><div class="wc" id="${cur.k}-wc"></div>
+ ${locked?`<p class="note">Submitted ${fmt(S.wsSent.at)}.</p>`:`<div class="row"><button class="btn" data-act="submit-ws" ${ready?'':'disabled'}>Submit all three documents</button><span class="note">${ready?'Ready to submit. Proofread first!':'Each document needs at least 100 words before you can submit.'}</span></div>`}`;
+}
+
+function quizView(){
+ const c=CH[view.tab],q=S.quiz[view.tab],left=MAXA-q.a.length;
+ return `<h2>Skills Assessment, Part 2: Hiring Quiz</h2><p>Same two tasks for every candidate. Write a prompt, run it in any AI chat tool, paste the result back here, and see how many of the panel’s requirements it meets. You have <b>${MAXA} prompts per challenge</b>; then choose your best attempt to submit.</p>
+ <div class="box"><b>How to run a prompt</b><ol style="margin:6px 0 0"><li>Write your prompt below.</li><li>Click <b>Copy prompt + file</b>. This copies your prompt with the attached file added at the bottom, the way an emailed attachment would arrive.</li><li>Paste it into a <b>new</b> chat in Claude, ChatGPT, Copilot or Gemini. A new chat keeps earlier attempts from helping.</li><li>Copy the AI’s full answer and paste it in the result box. Don’t edit it: the panel is scoring your prompt, not your editing.</li></ol></div>
+ <div class="tabs">${Object.keys(CH).map(k=>`<button data-qtab="${k}" class="${view.tab===k?'on':''}">${CH[k].t}${S.quiz[k].done?' ✓':''}</button>`).join('')}</div>
+ <h3>${c.t}</h3><p>${esc(c.brief)}</p><label>Attached file: ${c.file}</label><div class="src">${esc(c.source)}</div>
+ ${q.done?'':left>0?`<label for="qp-${view.tab}">Prompt ${q.a.length+1} of ${MAXA}</label><textarea id="qp-${view.tab}" data-draft="qp-${view.tab}" data-wc="1" style="min-height:140px">${esc(D('qp-'+view.tab))}</textarea><div class="wc" id="qp-${view.tab}-wc"></div>
+ <div class="row" style="margin-top:6px"><button class="btn alt sm" data-act="copy-prompt">Copy prompt + file</button><span class="note" id="cp-msg"></span></div>
+ <label for="qt-${view.tab}">AI tool you used</label><select id="qt-${view.tab}" data-draft="qt-${view.tab}" style="max-width:260px"><option value="">Choose…</option>${AITOOLS.map(t=>`<option ${D('qt-'+view.tab)===t?'selected':''}>${t}</option>`).join('')}</select>
+ <label for="qo-${view.tab}">Paste the AI’s full result</label><textarea id="qo-${view.tab}" data-draft="qo-${view.tab}">${esc(D('qo-'+view.tab))}</textarea>
+ <div class="row"><button class="btn" data-act="run">Score this attempt</button><span class="note">${left} prompt${left===1?'':'s'} left</span></div>
+ <div id="live"></div>`:`<p class="note">You have used all ${MAXA} prompts. Choose the attempt to submit.</p>`}
+ ${q.a.map((a,i)=>`<div class="attempt ${q.chosen===i?'chosen':''}"><div class="ah"><b>Attempt ${i+1}</b><span class="score">${a.score}<small>/100 · meets ${a.met} of ${a.total} requirements</small></span>${q.done?(q.chosen===i?'<b>Submitted</b>':''):`<button class="btn sm ${q.chosen===i?'':'alt'}" data-choose="${i}">${q.chosen===i?'Chosen ✓':'Choose this one'}</button>`}</div><div class="ab"><label>Your prompt <span class="hint">(${esc(a.tool||'AI tool not given')})</span></label><div class="out">${esc(a.prompt)}</div>${a.note?`<p class="note" style="margin-top:8px"><b>Panel note:</b> ${esc(a.note)}</p>`:''}<details><summary class="note">Show AI result</summary><div class="out">${esc(a.output)}</div></details></div></div>`).join('')}
+ ${!q.done&&q.chosen!=null?`<div class="row"><button class="btn hot" data-act="submit-quiz">Submit attempt ${q.chosen+1} for ${c.t.split(':')[0]}</button></div>`:''}`;
+}
+const fullPrompt=k=>D('qp-'+k).trim()+'\n\n---\nAttached file: '+CH[k].file+'\n'+CH[k].source;
+function runAttempt(){
+ const k=view.tab,c=CH[k],q=S.quiz[k];if(q.a.length>=MAXA||q.done)return;
+ const prompt=D('qp-'+k).trim(),out=D('qo-'+k).trim(),tool=D('qt-'+k),live=document.getElementById('live');
+ if(wc(prompt)<3){live.innerHTML='<div class="bounce">Write your prompt first.</div>';return}
+ if(wc(out)<15){live.innerHTML='<div class="bounce">Paste the AI’s full result first.</div>';return}
+ if(!tool){live.innerHTML='<div class="bounce">Choose the AI tool you used.</div>';return}
+ if(q.a.some(a=>a.output.trim()===out)){live.innerHTML='<div class="bounce">That result is the same as an earlier attempt. Run your new prompt in a new chat and paste its result.</div>';return}
+ const res=c.checks.map(ch=>{try{return !!ch[2](out)}catch(e){return false}}),met=res.filter(Boolean).length,miss=c.checks.filter((ch,i)=>!res[i]);
+ const att={prompt,output:out,tool,met,total:c.checks.length,score:Math.round(met/c.checks.length*100),res,note:miss.length?miss[0][1]+(miss.length>1?` (${miss.length} requirements not met.)`:''):'This result meets every requirement the panel checks.',at:new Date().toISOString()};
+ q.a.push(att);if(q.chosen==null||att.score>q.a[q.chosen].score)q.chosen=q.a.length-1;
+ S.drafts['qp-'+k]='';S.drafts['qo-'+k]='';save();renderPane();renderList();
+}
+
+function finalView(){
+ const j=job();if(!assessDone())return `<h2>Final Round</h2><p>The final round opens after you complete both parts of the Skills Assessment.</p>`;
+ const f=S.final,dis=f?'disabled':'',g=k=>esc(f?f[k]:D('fr-'+k));
+ const CK=['My slides are visible in the recording','I introduced myself and the position','I explained which skill this presentation shows and why it matters for the role','I presented to the panel instead of reading my slides','I closed by connecting to the role and asked the panel a question','My recording is 5–7 minutes'];
+ return `<h2>Final Round: panel presentation</h2><p>Record yourself presenting a presentation you have already built, framed for the ${esc(j.title)} panel. See Dana Whitfield’s invitation in your inbox for the full instructions. Need help recording? See <button class="linkb" data-guide="1">Recording your presentation</button> in the Project Guide. Submit your <b>video link</b> and <b>slides</b> on Brightspace too.</p>
+ <label for="fr-title">Presentation title</label><input type="text" id="fr-title" data-draft="fr-title" value="${g('title')}" ${dis}>
+ <label for="fr-skill">Which skill does this presentation show the panel, and why does it matter for a ${esc(j.title)}? <span class="hint">(2–3 sentences)</span></label><textarea id="fr-skill" data-draft="fr-skill" style="min-height:110px" ${dis}>${g('skill')}</textarea>
+ <label for="fr-q">The question you asked the panel</label><input type="text" id="fr-q" data-draft="fr-q" value="${g('q')}" ${dis}>
+ <label for="fr-file">Video link <span class="hint">(test it in a private window first)</span></label><input type="text" id="fr-file" data-draft="fr-file" value="${g('file')}" ${dis}>
+ <label for="fr-min">Recording length (minutes)</label><input type="number" id="fr-min" data-draft="fr-min" min="1" max="20" step="0.5" value="${g('min')}" style="max-width:140px" ${dis}>
+ <h3>Panel checklist</h3>${CK.map((c,i)=>`<label style="font-weight:400;display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-draft="fr-ck${i}" ${(f?f.ck[i]:D('fr-ck'+i))?'checked':''} ${dis}> ${c}</label>`).join('')}
+ ${f?`<p class="note">Submitted ${fmt(f.at)}.</p>`:`<div class="row"><button class="btn" data-act="submit-final">Submit to the panel</button></div><div id="fr-err"></div>`}`;
+}
+
+const RQ=['Which stage of this hiring process was hardest for you, and what did you do about it?','How did your prompts change from your first attempt to your last in the Hiring Quiz? What did you learn about getting good results from AI?','What is one communication skill from this project you will use in a real job search, and how?'];
+function reflectView(){const r=S.reflection;return `<h2>Onboarding reflection</h2><p>Answer each question in 75–150 words. Be specific: point to something you actually wrote or did in this project.</p>${RQ.map((q,i)=>`<label for="rf${i}">${i+1}. ${q}</label><textarea id="rf${i}" data-draft="rf${i}" data-wc="1" style="min-height:140px" ${r?'disabled':''}>${esc(r?r[i]:D('rf'+i))}</textarea><div class="wc" id="rf${i}-wc"></div>`).join('')}<label for="rf3">AI use statement <span class="hint">(required)</span></label><p class="note" style="margin:0 0 4px">Describe how you used AI in this project, apart from the Hiring Quiz: which tool, for which parts, what you asked it, and what you edited or personalized afterward. If you didn’t use AI, say so. Honest disclosure is never penalized.</p><textarea id="rf3" data-draft="rf3" data-wc="1" style="min-height:110px" ${r?'disabled':''}>${esc(r?(r[3]||''):D('rf3'))}</textarea><div class="wc" id="rf3-wc"></div>${r?'<p class="note">Submitted.</p><div class="row"><button class="btn" data-go="packet">Go to my packet</button></div>':'<div class="row"><button class="btn" data-act="submit-reflect">Submit reflection</button></div><div id="rf-err"></div>'}`}
+
+function guideView(){const start=!S.name;return `<div class="guide">
+ <h2 style="font-size:clamp(30px,4vw,44px)">Your first professional job starts here</h2>
+ <p class="lead">Business Communications final project · <b>400 points</b> · due <b>Wednesday, December 9, by 11:59 PM</b></p>
+ ${start?'<div class="row" style="margin-top:4px"><a class="btn hot" href="#start" style="text-decoration:none">Skip to Start</a></div>':''}
+ <h3>The story</h3>
+ <p>You have finished your program and you are ready for your first professional job. <b>Pinecrest Outfitters Co.</b>, a growing outdoor and marine retailer with six stores in south Arkansas and north Louisiana, is hiring for four positions at its Cypress Bend headquarters.</p>
+ <p>In this project you go through Pinecrest’s whole hiring process, from your first email to a job offer, using every skill from this course. It all happens in this portal. Pinecrest’s automated system and its hiring managers will email you, and what you send back is what gets graded. Read every message carefully: real employers bury instructions in their emails to see who follows them. Treat each message as if a real employer were reading it, because one day one will.</p>
+ <h3>What you will do</h3>
+ <div class="scroll"><table class="pts"><thead><tr><th>Stage</th><th>Points</th></tr></thead><tbody>
+ <tr class="grp"><td>Final Portfolio</td><td>200</td></tr>
+ <tr><td>1. Choose a job and email an inquiry to the company</td><td>20</td></tr>
+ <tr><td>2. Apply: application email to the hiring manager</td><td>20</td></tr>
+ <tr><td>&nbsp;&nbsp;&nbsp;Resume, tailored to the job (PDF in Brightspace)</td><td>40</td></tr>
+ <tr><td>&nbsp;&nbsp;&nbsp;Cover letter, tailored to the job (PDF in Brightspace)</td><td>40</td></tr>
+ <tr><td>3b. Hiring Quiz: two AI prompting challenges</td><td>40</td></tr>
+ <tr><td>5. Thank-you email to the hiring panel</td><td>20</td></tr>
+ <tr><td>6. Onboarding reflection and AI use statement</td><td>20</td></tr>
+ <tr class="grp"><td>Business Writing Assignment</td><td>100</td></tr>
+ <tr><td>3a. Writing sample: memo (35), customer email (35), role document (30)</td><td>100</td></tr>
+ <tr class="grp"><td>Business Presentation Assignment</td><td>100</td></tr>
+ <tr><td>4. Final round: recorded panel presentation over your slides</td><td>100</td></tr>
+ <tr class="grp"><td>Total</td><td>400</td></tr></tbody></table></div>
+ <h3>How you will be graded</h3>
+ <p>Everything is graded the way a hiring manager would judge it: <b>would this person get the job?</b> Good, professional work is rewarded. Your instructor looks at four things in every piece:</p>
+ <ul><li><b>Following instructions.</b> Addresses, subject lines, file names, word counts and deadlines are exactly as requested.</li><li><b>Professional tone and format.</b> Correct greetings and closings, standard business formats, and a tone that fits the reader.</li><li><b>Specific, tailored content.</b> You write about <i>this</i> job and <i>this</i> company, not a generic template.</li><li><b>Clean mechanics.</b> Spelling, grammar, punctuation and formatting are correct.</li></ul>
+ <div class="scroll"><table class="pts rub"><thead><tr><th>Level</th><th>What it looks like</th></tr></thead><tbody>
+ <tr><td><b>Exceptional</b><br>90–100%</td><td>Ready to send to a real employer today. Every instruction followed, clearly tailored, polished and error-free.</td></tr>
+ <tr><td><b>Proficient</b><br>80–89%</td><td>Professional and complete, with a few small errors or places that could be more specific.</td></tr>
+ <tr><td><b>Developing</b><br>70–79%</td><td>Gets the main point across but misses instructions, sounds generic or casual, or has errors a hiring manager would notice.</td></tr>
+ <tr><td><b>Beginning</b><br>below 70%</td><td>Incomplete, missing required parts, unprofessional, or full of errors. It wouldn’t move forward in a real hiring process.</td></tr></tbody></table></div>
+ <h3>AI rules for this project</h3>
+ <p>Pinecrest expects employees to use AI tools well, and so do we. You may use AI to help write your documents, <b>as long as the final product is clearly yours</b>: thoroughly prompted, carefully edited and personalized. You are responsible for every word you submit.</p>
+ <div class="two"><div class="box"><b>Acceptable AI use looks like:</b><ul><li><b>Thorough prompting:</b> give the AI the real details: the job posting, the facts, your audience, the tone and the length you need</li><li><b>Careful editing:</b> check every fact, date and number against the task, and fix anything wrong, vague or awkward</li><li><b>Personalizing:</b> add your own experience, skills and voice so it sounds like you, not a template</li><li>Using AI to brainstorm, explain a format, give feedback or check grammar</li></ul></div><div class="box"><b>Not acceptable:</b><ul><li>Pasting a one-line prompt and submitting the first answer</li><li>Generic text that could be about anyone or any company</li><li>Facts, names, numbers or experience the AI made up</li><li>Leftover AI phrases, [placeholders] or “Here’s your email!”</li><li>Using AI without disclosing it</li></ul></div></div>
+ <p><b>In the Hiring Quiz</b>, paste the AI’s answer without editing: there, your prompt is what’s being graded. At the end you will write an <b>AI use statement</b> describing where you used AI, what you asked it, and what you changed. Honest disclosure is never penalized. Lightly edited or generic AI writing will score low under the rubric, and undisclosed AI writing may receive no credit.</p>
+ <h3 id="recording">Recording your presentation</h3>
+ <p>For the final round you will present a presentation you have already built, framed for the hiring panel, and record your voice over your slides. Aim for <b>5 to 7 minutes</b>. You will submit a <b>video link</b> in Brightspace.</p>
+ <div class="two"><div class="box"><b>Option A: PowerPoint (recommended)</b><ol><li>Open your deck and go to the <b>Record</b> tab (or Slide Show → Record).</li><li>Choose <b>From Beginning</b>. Turning your camera on is optional; your microphone must be on.</li><li>Click the red Record button and present. Advance slides with the arrow keys. PowerPoint records each slide separately, so you can re-record a single slide.</li><li>Click Stop, then go to <b>File → Export → Create a Video</b> and save the MP4.</li></ol></div>
+ <div class="box"><b>Option B: Google Slides, Canva or any deck</b><ol><li>Put your slides in full-screen present mode.</li><li>Record your screen and voice with <b>Zoom</b> (start a meeting by yourself, share your screen, click Record), <b>Clipchamp</b> (built into Windows 11), or on a Mac press <b>Shift-Command-5</b> and pick your microphone under Options.</li><li>Stop the recording and find the saved video file.</li></ol></div></div>
+ <div class="box"><b>Getting a link your instructor can open</b><ol><li>Upload the video to <b>YouTube</b> as <b>Unlisted</b>, or to <b>Google Drive</b> or <b>OneDrive</b>.</li><li>On Drive or OneDrive, click <b>Share</b> and set access to <b>Anyone with the link can view</b>.</li><li><b>Test it:</b> open the link in a private or incognito window. If it asks you to sign in, your instructor can’t see it either.</li><li>Paste the link on the Final Round page and in the Brightspace presentation assignment.</li></ol></div>
+ <p><b>Recording tips:</b> do a 20-second test first to check your sound. Use a quiet room with the microphone close. Talk to the panel instead of reading your slides. Small stumbles are fine: keep going, the way you would in a live presentation.</p>
+ <h3>What you turn in on Brightspace</h3>
+ <ol><li>Your <b>packet file</b>, downloaded from My Packet at the end</li><li>Your <b>resume</b> (PDF)</li><li>Your <b>cover letter</b> (PDF)</li><li>Your <b>presentation slides</b></li><li>Your <b>video link</b></li></ol>
+ <h3>Good to know</h3>
+ <ul><li><b>Start early.</b> Everything is due Wednesday, December 9, by 11:59 PM, and later stages only open after you finish earlier ones. Leave time to record your presentation.</li><li>Each stage unlocks the next, just like a real hiring process. Sent emails can’t be edited, so proofread before you click Send.</li><li>Your work saves in this browser. If you switch computers, save a progress file or progress code from My Packet first.</li><li>For the Hiring Quiz, use any free AI chat tool: Claude, ChatGPT, Copilot or Gemini.</li></ul>
+ ${start?profileView():''}</div>`}
+
+function packetView(){const st=stage();return `<h2>My Packet</h2><p>${st>=6?'You are done! Download your packet and submit it to Brightspace with your resume, cover letter, slides and video link.':'Your packet includes everything you have finished so far. Submit the final version after you receive your offer and complete the reflection.'}</p>
+ <div class="row"><button class="btn ${st>=6?'hot':''}" data-act="dl-packet">Download packet (.html)</button><button class="btn alt" data-act="copy-packet">Copy packet</button><button class="btn alt" data-act="show-packet">Show packet text</button></div><textarea id="pk-text" readonly hidden style="min-height:260px;margin-top:10px"></textarea><div id="pk-msg" class="note" style="margin-top:8px"></div>
+ <h3>Brightspace checklist</h3><ul class="checks"><li class="${st>=6?'ok':''}">Your packet: the downloaded file, or a Word/Google document you pasted it into</li><li>Resume PDF${S.application?': '+esc(S.application.resume):''}</li><li>Cover letter PDF${S.application?': '+esc(S.application.coverfile||''):''}</li><li>Presentation slides</li><li>Video link${S.final?': '+esc(S.final.file):''}</li></ul>
+ <h3>Backup your progress</h3><p class="note">Progress lives in this browser only. Save a progress file to continue on another computer, or if your browser data gets cleared.</p><div class="row"><button class="btn alt sm" data-act="dl-progress">Save progress file</button><label class="btn alt sm" style="margin:0;display:inline-flex;align-items:center;font-weight:700">Load progress file<input type="file" accept=".json,application/json" id="loadfile" hidden></label></div>
+ <p class="note" style="margin-top:12px">Can’t download files? Copy a progress code instead, and paste it into a document or email it to yourself.</p><div class="row" style="margin-top:4px"><button class="btn alt sm" data-act="copy-code">Copy progress code</button></div><label for="pcode">Restore from a progress code</label><textarea id="pcode" style="min-height:80px" placeholder="Paste your progress code here"></textarea><div class="row" style="margin-top:6px"><button class="btn alt sm" data-act="load-code">Restore</button></div>
+ <details style="margin-top:22px"><summary class="note">Start over</summary><p class="note">This erases all of your work in this browser. Save a progress file first if you might want it back.</p><button class="btn alt sm" data-act="reset1">Erase everything</button><span id="reset2"></span></details>`}
+
+function buildPacket(){
+ const j=job()||{},E=esc,P=s=>para(s||''),now=new Date().toLocaleString();
+ const mail=(t,v)=>v?`<h3>${t}</h3><table class="m"><tr><td>To</td><td>${E(v.to)}${v.cc?' · Cc: '+E(v.cc):''}</td></tr><tr><td>Subject</td><td>${E(v.subject)}</td></tr><tr><td>Sent</td><td>${E(new Date(v.at).toLocaleString())}${v.bounces?' · '+v.bounces+' bounced attempt(s) before delivery':''}</td></tr></table><div class="b">${P(v.body)}</div><p class="w">${wc(v.body)} words${v.checks?'<br>Instructor quick checks: '+v.checks.map(c=>(c[1]?'✓ ':'✗ ')+E(c[0])).join(' · '):''}</p>`:`<h3>${t}</h3><p class="w">Not completed.</p>`;
+ const rt=ROLE_TASK[j.id]||{t:'Role task'};const wsT={ws1:WS[0].t,ws2:WS[1].t,ws3:rt.t};
+ const quiz=Object.keys(CH).map(k=>{const q=S.quiz[k],c=CH[k];return `<h3>${c.t}</h3>${q.a.length?q.a.map((a,i)=>`<div class="a ${q.done&&q.chosen===i?'ch':''}"><b>Attempt ${i+1}${q.done&&q.chosen===i?' (SUBMITTED)':''}</b> · Score ${a.score}/100, ${a.met} of ${a.total} requirements · Tool: ${E(a.tool||'')}<p class="w">${c.checks.map((ch,ci)=>(a.res&&a.res[ci]?'✓ ':'✗ ')+E(ch[0])).join('<br>')}</p><p><i>Prompt:</i></p><div class="b">${P(a.prompt)}</div><p><i>AI result:</i></p><div class="b">${P(a.output)}</div>${a.note?`<p class="w">Panel note: ${E(a.note)}</p>`:''}</div>`).join(''):'<p class="w">Not completed.</p>'}`}).join('');
+ return `<!doctype html><html><head><meta charset="utf-8"><title>${E(S.name)} – Pinecrest Hiring Packet</title><style>body{font:15px/1.55 Georgia,serif;max-width:780px;margin:32px auto;padding:0 20px;color:#111}h1{font:800 28px Arial,sans-serif;margin:0}h2{font:700 20px Arial,sans-serif;border-bottom:2px solid #0e5a43;padding-bottom:4px;margin-top:36px;color:#0e5a43}h3{font:700 16px Arial,sans-serif;margin-top:22px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:5px 8px;text-align:left;vertical-align:top}.m td:first-child{width:90px;font-weight:bold;background:#f3f6f4}.b{border-left:3px solid #cfe0d7;padding-left:12px}.w{color:#555;font-size:13px}.a{border:1px solid #ccc;padding:10px 12px;margin:10px 0}.a.ch{border:2px solid #0e5a43}@media print{h2{break-before:page}}</style></head><body>
+ <h1>Pinecrest Outfitters Hiring Simulation</h1><p><b>${E(S.name)}</b> · ${E(S.email)}<br>Position: ${E(j.title||'—')} (${E(j.id||'')}) · Hiring manager: ${E(j.mgr||'')}<br>Packet generated ${E(now)} · Business Communications final project</p>
+ <table><tr><th>Component</th><th>Possible</th><th>Score</th></tr>${[['Inquiry email',20],['Application email',20],['Resume (PDF in Brightspace)',40],['Cover letter (PDF in Brightspace)',40],['Hiring Quiz',40],['Thank-you email',20],['Reflection',20],['<b>Final Portfolio</b>',200],['Memo',35],['Customer email',35],['Role document',30],['<b>Business Writing</b>',100],['<b>Presentation</b> (recording)',100],['<b>Total</b>',400]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td></td></tr>`).join('')}</table>
+ <h2>Part A · Final Portfolio</h2>${mail('1. Inquiry email',S.inquiry)}${mail('2. Application email',S.application)}${S.application?`<p><b>Attachments:</b> ${E(S.application.resume)} · ${E(S.application.coverfile||'')}<br><span class="w">3. Resume and cover letter are graded from the PDFs in Brightspace.</span></p>`:''}
+ <h3>4. Hiring Quiz (AI prompting)</h3>${quiz}${mail('5. Thank-you email',S.thanks)}
+ <h3>6. Onboarding reflection</h3>${S.reflection?RQ.map((q,i)=>`<p><b>${E(q)}</b></p><div class="b">${P(S.reflection[i])}</div><p class="w">${wc(S.reflection[i])} words</p>`).join('')+`<h3>AI use statement</h3><div class="b">${P(S.reflection[3]||'')}</div>`:'<p class="w">Not completed.</p>'}
+ <h2>Part B · Business Writing Assignment</h2>${S.wsSent?['ws1','ws2','ws3'].map(k=>`<h3>${E(wsT[k])}</h3><div class="b">${P(S.wsSent[k])}</div><p class="w">${wc(S.wsSent[k])} words</p>`).join('')+`<p class="w">Submitted ${E(new Date(S.wsSent.at).toLocaleString())}</p>`:'<p class="w">Not completed.</p>'}
+ <h2>Part C · Business Presentation Assignment</h2>${S.final?`<table class="m"><tr><td>Title</td><td>${E(S.final.title)}</td></tr><tr><td>Video link</td><td>${E(S.final.file)} · ${E(S.final.min)} min</td></tr><tr><td>Skill shown</td><td>${E(S.final.skill)}</td></tr><tr><td>Panel question</td><td>${E(S.final.q)}</td></tr></table><p class="w">Self-checklist: ${S.final.ck.filter(Boolean).length} of ${S.final.ck.length} items confirmed.</p>`:'<p class="w">Not completed.</p>'}
+ </body></html>`;
+}
+function packetText(){const d=document.createElement('div');d.innerHTML=buildPacket().replace(/<style[\s\S]*?<\/style>/,'');return d.innerText||d.textContent}
+const fname=ext=>(last(S.name)+'_'+first(S.name)).replace(/[^A-Za-z0-9_-]/g,'')+'_Pinecrest_'+ext;
+async function saveFile(filename,text,type,msg){const m=document.getElementById('pk-msg');
+ if(!DL){try{const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);if(m)m.textContent=STANDALONE?msg:'If no download started, click “Copy packet” and paste it into a Word or Google document. Your formatting comes with it.'}catch(e){if(m)m.textContent='Download didn’t work here. Click “Copy packet” and paste it into a Word or Google document instead.'}return}
+ try{await DL.save({filename,data:new Blob([text],{type})});if(m)m.textContent=msg}catch(e){if(m)m.textContent=e?.code==='declined'?'Download cancelled.':'Download didn’t work here. Use “Copy packet text” instead.'}}
+
+function setDetail(){document.getElementById('app').dataset.v='detail'}
+function go(t){
+ if(t==='profile'){view={...view,f:'inbox'};render();document.getElementById('start')?.scrollIntoView();return}
+ else if(t==='jobs')view={...view,f:'jobs',id:null};
+ else if(t.startsWith('c:')){const k=t.slice(2);if(k==='inquiry'&&!S.role){view={...view,f:'jobs'}}else if(S[k]){view={...view,f:'sent',id:'sent-'+k}}else{view={...view,f:'compose',id:k};const j=job();if(k==='application'&&!D('application-subj')){}}}
+ else if(t==='writing')view={...view,f:'assess',id:'writing'};
+ else if(t==='quiz')view={...view,f:'assess',id:'quiz'};
+ else if(t==='final')view={...view,f:'final',id:null};
+ else if(t==='reflect')view={...view,f:'reflect',id:null};
+ else if(t==='packet')view={...view,f:'packet',id:null};
+ render();setDetail();document.getElementById('pane').scrollTop=0;
+}
+
+document.addEventListener('input',e=>{const el=e.target;if(!el.dataset?.draft)return;S.drafts[el.dataset.draft]=el.type==='checkbox'?el.checked:el.value;save();updateChecks(el);
+ if(view.f==='assess'&&view.id!=='quiz'&&!S.wsSent){const b=document.querySelector('[data-act="submit-ws"]');const j=job();if(b){const ok=['ws1','ws2','ws3'].every(k=>wc(D(k))>=100);b.disabled=!ok}}});
+document.addEventListener('change',async e=>{if(e.target.id!=='loadfile')return;const f=e.target.files[0];if(!f)return;const m=document.getElementById('pk-msg');
+ try{const d=JSON.parse(await f.text());if(!d||d.v!==1||!d.quiz)throw 0;S=d;save();render();document.getElementById('pk-msg').textContent='Progress loaded.'}catch(err){if(m)m.textContent='That file isn’t a Pinecrest progress file.'}});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.f){view={...view,f:d.f,id:d.f==='assess'?(view.id==='quiz'?'quiz':'writing'):null};render();if(['jobs','final','packet','overview'].includes(d.f))setDetail();else document.getElementById('app').dataset.v='list';return}
+ if(d.id){view.id=d.id;render();setDetail();document.getElementById('pane').scrollTop=0;return}
+ if(d.guide){view={...view,f:'overview',id:null};render();setDetail();document.getElementById('recording')?.scrollIntoView();return}
+ if(d.back){document.getElementById('app').dataset.v='list';return}
+ if(d.go){go(d.go);return}
+ if(d.role){S.role=d.role;save();render();return}
+ if(d.send){sendMail(d.send);return}
+ if(d.wtab){view.wtab=d.wtab;renderPane();return}
+ if(d.qtab){view.tab=d.qtab;renderPane();return}
+ if(d.choose!=null){S.quiz[view.tab].chosen=+d.choose;save();renderPane();return}
+ const a=d.act;
+ if(a==='profile'){const n=D('pf-name').trim(),em=D('pf-email').trim();if(n.split(/\s+/).length<2||!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)){document.getElementById('pane').insertAdjacentHTML('beforeend','<div class="bounce">Enter your first and last name and a valid email address.</div>');return}S.name=n;S.email=em;S.startedAt=new Date().toISOString();save();view={...view,f:'inbox',id:'welcome'};render();setDetail()}
+ else if(a==='submit-ws'){const r={at:new Date().toISOString()};['ws1','ws2','ws3'].forEach(k=>r[k]=D(k));S.wsSent=r;save();render()}
+ else if(a==='run')runAttempt();
+ else if(a==='copy-prompt'){const m=document.getElementById('cp-msg');if(wc(D('qp-'+view.tab))<3){m.textContent='Write your prompt first.';return}try{await navigator.clipboard.writeText(fullPrompt(view.tab));m.textContent='Copied. Paste it into a new AI chat.'}catch(err){m.textContent='Copy didn’t work here. Select your prompt and the file text and copy them yourself.'}}
+ else if(a==='submit-quiz'){const q=S.quiz[view.tab];q.done=true;q.at=new Date().toISOString();save();if(!S.quiz.c1.done)view.tab='c1';else if(!S.quiz.c2.done)view.tab='c2';render()}
+ else if(a==='submit-final'){const g=k=>String(D('fr-'+k)||'').trim();const err=document.getElementById('fr-err');if(!g('title')||wc(g('skill'))<15||!/^https?:\/\/\S+\.\S+/i.test(g('file'))||!g('q')){err.innerHTML='<div class="bounce">Fill in the title, the skill explanation (at least 15 words), the question you asked, and a full video link starting with https://.</div>';return}
+  S.final={title:g('title'),skill:g('skill'),q:g('q'),file:g('file'),min:g('min'),ck:[0,1,2,3,4,5].map(i=>!!S.drafts['fr-ck'+i]),at:new Date().toISOString()};save();view={...view,f:'inbox',id:null};render();setDetail()}
+ else if(a==='submit-reflect'){const r=[0,1,2,3].map(i=>D('rf'+i));if(r.slice(0,3).some(x=>wc(x)<50)||wc(r[3])<10){document.getElementById('rf-err').innerHTML='<div class="bounce">Each reflection answer needs at least 50 words (aim for 75–150), and the AI use statement needs at least a sentence or two.</div>';return}S.reflection=r;save();go('packet')}
+ else if(a==='dl-packet')saveFile(fname('Packet.html'),buildPacket(),'text/html','Packet downloaded. Upload this file to Brightspace.');
+ else if(a==='copy-packet'){const m=document.getElementById('pk-msg');try{const html=buildPacket().replace(/^[\s\S]*<body>/,'').replace(/<\/body>[\s\S]*$/,'');if(window.ClipboardItem&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([packetText()],{type:'text/plain'})})])}else{await navigator.clipboard.writeText(packetText())}m.textContent='Copied! Open a blank Word or Google document, paste (Ctrl+V or Cmd+V), and save it as a PDF or .docx to upload to Brightspace.'}catch(err){try{await navigator.clipboard.writeText(packetText());m.textContent='Copied as plain text. Paste it into a Word or Google document.'}catch(e2){m.textContent='Copying didn’t work here. Click “Show packet text” and copy it by hand.'}}}
+ else if(a==='show-packet'){const t=document.getElementById('pk-text');t.value=packetText();t.hidden=false;t.focus();t.select();document.getElementById('pk-msg').textContent='Select all of the text below (Ctrl+A or Cmd+A), copy it, and paste it into a Word or Google document to upload.'}
+ else if(a==='dl-progress')saveFile(fname('Progress.json'),JSON.stringify(S),'application/json','Progress file saved. Keep it somewhere safe.');
+ else if(a==='copy-code'){try{await navigator.clipboard.writeText('PINECREST1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S)))));document.getElementById('pk-msg').textContent='Progress code copied. Paste it somewhere safe.'}catch(err){document.getElementById('pk-msg').textContent='Copying didn’t work here.'}}
+ else if(a==='load-code'){const m=document.getElementById('pk-msg');try{const raw=document.getElementById('pcode').value.trim().replace(/^PINECREST1:/,'');const d=JSON.parse(decodeURIComponent(escape(atob(raw))));if(!d||d.v!==1||!d.quiz)throw 0;S=d;save();render();document.getElementById('pk-msg').textContent='Progress restored.'}catch(err){if(m)m.textContent='That code didn’t work. Copy the whole code, including PINECREST1: at the start.'}}
+ else if(a==='reset1'){document.getElementById('reset2').innerHTML=' <button class="btn hot sm" data-act="reset2">Yes, erase my work</button>'}
+ else if(a==='reset2'){S=fresh();save();view={f:'inbox',id:null,tab:'c1',wtab:'ws1'};render()}
+});
+
+render();if(!S.name)setDetail();
+(async()=>{try{if(window.claude?.use)DL=await claude.use('downloads')}catch(e){}if(view.f==='packet')renderPane()})();
+}
+</script>
+
+</body></html>
